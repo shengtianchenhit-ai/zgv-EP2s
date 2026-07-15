@@ -1,0 +1,16 @@
+﻿# Figure 5 / Table IV single-source convergence data (aluminum, bordered Newton).
+# Reference: N=80 bordered solution (Omega*=2.890028960930, xi*=0.790958549062).
+# position_error = |Omega_N-Omega*|+|xi_N-xi*|. Residuals: order-N pair (u,w)
+# barycentrically interpolated to the N=80 CGL grid and evaluated with the N=80
+# matrices: rJ=||L80 w~ + dL80/dkappa u~||/||dL80/dkappa u~||;
+# selforth=|v0^H dL80/dkappa u~|/(||v0|| ||dL80/dkappa u~||), v0 = smallest left
+# singular vector of L80(Omega_N,kappa_N). Euclidean norms, no scaling.
+N_collocation_order,position_error_vs_N80 [|dOmega|+|dxi|],"jordan_residual_at_N80 [relative, see header]","self_orthogonality_at_N80 [normalized, see header]"
+12,2.011630e-07,1.281798e-06,4.823657e-09
+16,1.891975e-11,2.738298e-10,2.068726e-11
+20,1.075584e-12,2.385207e-11,1.011118e-11
+24,1.094014e-12,1.532293e-11,3.995890e-11
+32,8.708589e-13,2.076279e-11,4.697569e-12
+40,9.617862e-13,1.280408e-11,1.386184e-11
+48,8.153478e-13,5.734159e-11,1.333585e-11
+64,1.262879e-12,9.395530e-11,2.282969e-11
