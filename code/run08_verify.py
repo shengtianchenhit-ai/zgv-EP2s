@@ -12,6 +12,9 @@
 import json, numpy as np
 from aniso_core import cheb, assemble_sagittal, sym_branch_Omegas, zgv_newton
 from lamb_core import AL
+from project_paths import OUTPUT_DIR, RESULTS_FILE, ensure_output_dirs
+
+ensure_output_dirs()
 
 def clencurt(N):
     """Clenshaw–Curtis 权重, 对应 Chebyshev–Gauss–Lobatto 点 x_j=cos(j pi/N)。"""
@@ -68,7 +71,8 @@ out["V1_flux_constant_relerr"] = [float(x) for x in v1]
 out["V2_cg_formula_relerr"] = [float(x) for x in v2]
 
 # (V3): Puiseux 系数 C = sqrt(2/omega'') —— 对 run01 存档交叉核验
-res = json.load(open("out/results.json"))
+with RESULTS_FILE.open(encoding="utf-8") as handle:
+    res = json.load(handle)
 C_stored, wpp_stored = complex(*res["C"]).real, res["omega_pp"]
 v3 = abs(C_stored**2*wpp_stored/2.0 - 1.0)
 out["V3_C_vs_omegapp_relerr"] = float(v3)
@@ -85,5 +89,6 @@ out["V4_selforth_variational"] = float(v4)
 print(f"[V4] ZGV点 |<u0,T'u0>|/scale = {v4:.2e} (常规点该量为 O(1))")
 
 out["PASS_verify"] = bool(max(v1) < 1e-8 and max(v2) < 1e-5 and v3 < 1e-6 and v4 < 1e-8)
-json.dump(out, open("out/results_08.json", "w"), indent=2, ensure_ascii=False)
+with (OUTPUT_DIR / "results_08.json").open("w", encoding="utf-8") as handle:
+    json.dump(out, handle, indent=2, ensure_ascii=False)
 print(f"[PASS_verify] {out['PASS_verify']}")

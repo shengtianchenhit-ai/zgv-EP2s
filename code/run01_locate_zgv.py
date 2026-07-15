@@ -1,9 +1,12 @@
 # -*- coding: utf-8 -*-
-"""run01: 定位 ZGV + Puiseux 标度验证  ->  out/fig2_puiseux.png, out/results.json(部分)"""
+"""run01: 定位 ZGV + Puiseux 标度验证并保存图像与完整结果。"""
 import json, numpy as np, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from lamb_core import AL, locate_zgv, newton_xi, D_S
+from project_paths import OUTPUT_DIR, RESULTS_FILE, ensure_output_dirs
+
+ensure_output_dirs()
 
 out = {}
 z = locate_zgv(AL)
@@ -47,6 +50,10 @@ ax[1].loglog(dOms, dOms*err_plus[-1]/dOms[-1], "k--", lw=1, label=r"$\propto\Del
 ax[1].set_xlabel(r"$\Delta\Omega$"); ax[1].set_ylabel("Puiseux一阶预测误差"); ax[1].legend(fontsize=8)
 ax[1].set_title("误差为下一阶 → 展开正确")
 plt.rcParams['font.sans-serif'] = ['Noto Sans CJK SC', 'WenQuanYi Zen Hei', 'DejaVu Sans']
-plt.tight_layout(); plt.savefig("out/fig2_puiseux.png", dpi=160)
-json.dump(out, open("out/results_01.json", "w"), indent=2, ensure_ascii=False)
-print("[OK] fig2_puiseux.png / results_01.json 已生成")
+plt.tight_layout(); plt.savefig(OUTPUT_DIR / "fig2_puiseux.png", dpi=160)
+with RESULTS_FILE.open("w", encoding="utf-8") as handle:
+    json.dump(out, handle, indent=2, ensure_ascii=False)
+results_01_file = OUTPUT_DIR / "results_01.json"
+with results_01_file.open("w", encoding="utf-8") as handle:
+    json.dump(out, handle, indent=2, ensure_ascii=False)
+print(f"[OK] {OUTPUT_DIR / 'fig2_puiseux.png'} / {RESULTS_FILE} / {results_01_file} 已生成")

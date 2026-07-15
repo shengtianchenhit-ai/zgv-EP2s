@@ -6,6 +6,9 @@ import matplotlib.pyplot as plt
 plt.rcParams['font.sans-serif'] = ['Noto Sans CJK SC', 'WenQuanYi Zen Hei', 'DejaVu Sans']
 plt.rcParams['axes.unicode_minus'] = False
 from lamb_core import AL, locate_zgv, newton_xi, power_flux_energy, bc_residual, mode_vector, branch_Omega_of_xi
+from project_paths import OUTPUT_DIR, ensure_output_dirs
+
+ensure_output_dirs()
 
 z = locate_zgv(AL, verbose=False)
 Om0, xi0, C, wpp = z["Omega0"], z["xi0"], z["C"].real, z["omega_pp"]
@@ -60,6 +63,8 @@ ax[0].set_title("(a) 异号Krein符号在ZGV处湮灭"); ax[0].legend(fontsize=8
 ax[1].semilogx(dOms, ov, 'o-', color='C2')
 ax[1].set_xlabel(r"$\Delta\Omega$"); ax[1].set_ylabel(r"$|\langle\phi_{S1},\phi_{S2b}\rangle|$")
 ax[1].set_ylim(0.9, 1.005); ax[1].set_title("(b) 特征向量重合 → 亏损简并(自正交)")
-plt.tight_layout(); plt.savefig("out/fig3_krein.png", dpi=160)
-json.dump(out, open("out/results_03.json", "w"), indent=2, ensure_ascii=False)
-print("[OK] fig3_krein.png / results_03.json 已生成")
+plt.tight_layout(); plt.savefig(OUTPUT_DIR / "fig3_krein.png", dpi=160)
+results_file = OUTPUT_DIR / "results_03.json"
+with results_file.open("w", encoding="utf-8") as handle:
+    json.dump(out, handle, indent=2, ensure_ascii=False)
+print(f"[OK] {OUTPUT_DIR / 'fig3_krein.png'} / {results_file} 已生成")

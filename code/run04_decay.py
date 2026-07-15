@@ -7,6 +7,9 @@ plt.rcParams['font.sans-serif'] = ['Noto Sans CJK SC', 'WenQuanYi Zen Hei', 'Dej
 plt.rcParams['axes.unicode_minus'] = False
 from scipy.stats import linregress
 from lamb_core import AL, locate_zgv, D_S, dD_dOm
+from project_paths import OUTPUT_DIR, ensure_output_dirs
+
+ensure_output_dirs()
 
 z = locate_zgv(AL, verbose=False)
 Om0, xi0, wpp = z["Omega0"], z["xi0"], z["omega_pp"]
@@ -61,6 +64,8 @@ ax.loglog(t[m4], env4[m4][0]*(t[m4]/t[m4][0])**-0.25, 'k:', lw=1, label=r"$t^{-1
 ax.set_xlabel(r"$t\,c_T/h$"); ax.set_ylabel("局部响应包络 |u|")
 ax.set_title("支点谱奇异性 ⇒ 代数慢衰减(割线贡献取代极点)")
 ax.legend(fontsize=8)
-plt.tight_layout(); plt.savefig("out/fig4_decay.png", dpi=160)
-json.dump(out, open("out/results_04.json", "w"), indent=2, ensure_ascii=False)
-print("[OK] fig4_decay.png / results_04.json 已生成")
+plt.tight_layout(); plt.savefig(OUTPUT_DIR / "fig4_decay.png", dpi=160)
+results_file = OUTPUT_DIR / "results_04.json"
+with results_file.open("w", encoding="utf-8") as handle:
+    json.dump(out, handle, indent=2, ensure_ascii=False)
+print(f"[OK] {OUTPUT_DIR / 'fig4_decay.png'} / {results_file} 已生成")

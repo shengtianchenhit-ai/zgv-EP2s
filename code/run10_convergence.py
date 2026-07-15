@@ -16,6 +16,9 @@ import json, numpy as np
 from numpy.linalg import svd, norm, lstsq
 from aniso_core import cheb, assemble_sagittal, sym_branch_Omegas, zgv_newton, L_of
 from lamb_core import AL
+from project_paths import OUTPUT_DATA_DIR, OUTPUT_DIR, ensure_output_dirs
+
+ensure_output_dirs()
 
 lam = AL.lam
 NS = [12, 16, 20, 24, 32, 40, 48, 64]
@@ -100,8 +103,8 @@ for k, G in enumerate(m48[:4]):
     print(f"Hermitian偏差 {names[k]}: 全={dev_full:.2e}  内部行={dev_int:.2e}")
 
 import csv
-with open("figdata/Figure5_spectral_convergence.csv", "w", newline="",
-          encoding="utf-8-sig") as f:
+convergence_csv = OUTPUT_DATA_DIR / "Figure5_spectral_convergence.csv"
+with convergence_csv.open("w", newline="", encoding="utf-8-sig") as f:
     f.write("# Figure 5 / Table IV single-source convergence data (aluminum, bordered Newton).\n")
     f.write(f"# Reference: N={NREF} bordered solution (Omega*={ref['Om']:.12f}, xi*={ref['xi']:.12f}).\n")
     f.write("# position_error = |Omega_N-Omega*|+|xi_N-xi*|. Residuals: order-N pair (u,w)\n")
@@ -116,10 +119,12 @@ with open("figdata/Figure5_spectral_convergence.csv", "w", newline="",
                 "self_orthogonality_at_N80 [normalized, see header]"])
     for r_ in rows:
         w.writerow([r_[0], f"{r_[1]:.6e}", f"{r_[2]:.6e}", f"{r_[3]:.6e}"])
-print("[SAVED] figdata/Figure5_spectral_convergence.csv")
+print(f"[SAVED] {convergence_csv}")
 
-json.dump(dict(rows=[[float(x) for x in r_] for r_ in rows],
-               ref=dict(N=NREF, Om=ref["Om"], xi=ref["xi"]),
-               herm={k: [float(a), float(b)] for k, (a, b) in herm.items()}),
-          open("out/convergence_r2.json", "w"), indent=1)
-print("[SAVED] out/convergence_r2.json")
+convergence_json = OUTPUT_DIR / "convergence_r2.json"
+with convergence_json.open("w", encoding="utf-8") as handle:
+    json.dump(dict(rows=[[float(x) for x in r_] for r_ in rows],
+                   ref=dict(N=NREF, Om=ref["Om"], xi=ref["xi"]),
+                   herm={k: [float(a), float(b)] for k, (a, b) in herm.items()}),
+              handle, indent=1)
+print(f"[SAVED] {convergence_json}")

@@ -13,6 +13,9 @@ from numpy.linalg import svd, norm
 from scipy.linalg import eig
 from aniso_core import cheb, assemble_sagittal, sym_branch_Omegas, zgv_newton, L_of
 from lamb_core import AL
+from project_paths import OUTPUT_DIR, RESULTS_FILE, ensure_output_dirs
+
+ensure_output_dirs()
 
 def clencurt(N):
     theta = np.pi*np.arange(N+1)/N
@@ -171,7 +174,8 @@ mats_al = assemble_sagittal(lam + 2, lam, lam + 2, 1.0, N)
 al = certify("Al", mats_al, 0.79, (2.6, 3.1), known_omdd=1.208642)
 fx_al, cg_al, so_al, P0_al = flux_and_cg(al, lam + 2, lam, 1.0)
 cj_al, be_al, rj_al = bordered_cond(al)
-ref = json.load(open("out/results.json"))
+with RESULTS_FILE.open(encoding="utf-8") as handle:
+    ref = json.load(handle)
 print("=========== 铝 (验证已知值) ===========")
 print(f"Om0={al['Om0']:.9f} (参考 {ref['Omega0']:.9f})  xi0={al['xi0']:.9f}")
 print(f"omega''(q公式) = {al['omdd']:.6f}   参考 1.208642   偏差 {abs(al['omdd']-1.208642):.2e}")
@@ -215,10 +219,12 @@ for name, c11n in axes:
                          condJ=cj, be=be, rj=rj, Om0=si['Om0'], xi0=si['xi0'],
                          selforth_var=so)
 
-json.dump({k: {kk: (list(vv) if isinstance(vv, tuple) else vv)
-               for kk, vv in v.items()} for k, v in results.items()},
-          open("out/silicon_cert.json", "w"), indent=1)
-print("\n[SAVED] out/silicon_cert.json")
+silicon_cert_file = OUTPUT_DIR / "silicon_cert.json"
+with silicon_cert_file.open("w", encoding="utf-8") as handle:
+    json.dump({k: {kk: (list(vv) if isinstance(vv, tuple) else vv)
+                   for kk, vv in v.items()} for k, v in results.items()},
+              handle, indent=1)
+print(f"\n[SAVED] {silicon_cert_file}")
 
 # ============ 附加: 硅 N=80 参考位置误差(替代无标量层的行) ============
 print("\n=========== 硅 N=80 参考位置误差 ===========")
@@ -234,7 +240,8 @@ for name, c11n in axes:
     results[name]["pos_err_N80"] = float(err)
     print(f"{name}: |dOm|+|dxi| (N=48 vs N=80) = {err:.2e}")
 
-json.dump({k: {kk: (list(vv) if isinstance(vv, tuple) else vv)
-               for kk, vv in v.items()} for k, v in results.items()},
-          open("out/silicon_cert.json", "w"), indent=1)
-print("[SAVED] out/silicon_cert.json (含 pos_err_N80)")
+with silicon_cert_file.open("w", encoding="utf-8") as handle:
+    json.dump({k: {kk: (list(vv) if isinstance(vv, tuple) else vv)
+                   for kk, vv in v.items()} for k, v in results.items()},
+              handle, indent=1)
+print(f"[SAVED] {silicon_cert_file} (含 pos_err_N80)")

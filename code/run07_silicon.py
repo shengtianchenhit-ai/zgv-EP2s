@@ -9,6 +9,9 @@ import matplotlib.pyplot as plt
 plt.rcParams['font.sans-serif'] = ['Noto Sans CJK SC', 'WenQuanYi Zen Hei', 'DejaVu Sans']
 plt.rcParams['axes.unicode_minus'] = False
 from aniso_core import assemble_sagittal, zgv_newton, sym_branch_Omegas, puiseux_slope_qep
+from project_paths import OUTPUT_DIR, ensure_output_dirs
+
+ensure_output_dirs()
 
 # 硅: C11=165.7, C12=63.9, C44=79.6 GPa, rho=2329 kg/m3
 C11, C12, C44, rho = 165.7e9, 63.9e9, 79.6e9, 2329.0
@@ -81,6 +84,8 @@ ax.axhline(S1_cutoff, color='k', lw=.8, ls=':', label=f"S$_1$ 截止 (f·d={fd(S
 ax.set_xlabel(r"$\xi = k h$"); ax.set_ylabel(r"$\Omega = \omega h / c_T$")
 ax.set_title("硅(001)片: 两主轴的S$_1$-ZGV — 各向异性使EP频率方向依赖")
 ax.legend(fontsize=8); ax.grid(alpha=.3)
-plt.tight_layout(); plt.savefig("out/fig7_silicon.png", dpi=160)
-json.dump(out, open("out/results_07.json", "w"), indent=2, ensure_ascii=False)
-print("[OK] fig7_silicon.png / results_07.json 已生成")
+plt.tight_layout(); plt.savefig(OUTPUT_DIR / "fig7_silicon.png", dpi=160)
+results_file = OUTPUT_DIR / "results_07.json"
+with results_file.open("w", encoding="utf-8") as handle:
+    json.dump(out, handle, indent=2, ensure_ascii=False)
+print(f"[OK] {OUTPUT_DIR / 'fig7_silicon.png'} / {results_file} 已生成")

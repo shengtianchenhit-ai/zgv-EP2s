@@ -11,6 +11,9 @@ plt.rcParams['font.sans-serif'] = ['Noto Sans CJK SC', 'WenQuanYi Zen Hei', 'Dej
 plt.rcParams['axes.unicode_minus'] = False
 from scipy.linalg import eig, svd
 from lamb_core import AL, locate_zgv, newton_xi
+from project_paths import OUTPUT_DIR, ensure_output_dirs
+
+ensure_output_dirs()
 
 def cheb(N):
     x = np.cos(np.pi*np.arange(N+1)/N)
@@ -99,6 +102,8 @@ ax[1].bar([1.5e-5], [q_zgv], width=1e-5, color='C1')
 ax[1].text(1.1e-5, q_zgv+0.03, f"自正交量\nZGV: {q_zgv:.1e}\n常规: {q_reg:.2f}", fontsize=8)
 ax[1].set_xlabel(r"$\Delta\Omega$"); ax[1].set_title("(b) 亏损证书: 重合→1, 自正交量→0")
 ax[1].legend(fontsize=8)
-plt.tight_layout(); plt.savefig("out/fig5_safe.png", dpi=160)
-json.dump(out, open("out/results_05.json", "w"), indent=2, ensure_ascii=False)
-print("[OK] fig5_safe.png / results_05.json 已生成")
+plt.tight_layout(); plt.savefig(OUTPUT_DIR / "fig5_safe.png", dpi=160)
+results_file = OUTPUT_DIR / "results_05.json"
+with results_file.open("w", encoding="utf-8") as handle:
+    json.dump(out, handle, indent=2, ensure_ascii=False)
+print(f"[OK] {OUTPUT_DIR / 'fig5_safe.png'} / {results_file} 已生成")

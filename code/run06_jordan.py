@@ -9,6 +9,9 @@ plt.rcParams['font.sans-serif'] = ['Noto Sans CJK SC', 'WenQuanYi Zen Hei', 'Dej
 plt.rcParams['axes.unicode_minus'] = False
 from aniso_core import assemble_sagittal, zgv_newton, sym_branch_Omegas
 from lamb_core import AL, locate_zgv
+from project_paths import OUTPUT_DIR, ensure_output_dirs
+
+ensure_output_dirs()
 
 out = {}
 # 铝 = 各向同性退化: c11=c33=lam+2, c13=lam, c55=1
@@ -66,6 +69,8 @@ ax[1].plot(xs, lin_asym, 'k--', lw=1, label=r'线性渐近 $x\,\|u_0\|$')
 ax[1].set_xlabel("传播距离 x/h"); ax[1].set_ylabel("伴生解幅值")
 ax[1].set_title("(b) Tassoulas–Akylas 线性增长模 (Jordan 链构造证据)")
 ax[1].legend(fontsize=8); ax[1].grid(alpha=.3)
-plt.tight_layout(); plt.savefig("out/fig6_jordan.png", dpi=160)
-json.dump(out, open("out/results_06.json", "w"), indent=2, ensure_ascii=False)
-print("[OK] fig6_jordan.png / results_06.json 已生成")
+plt.tight_layout(); plt.savefig(OUTPUT_DIR / "fig6_jordan.png", dpi=160)
+results_file = OUTPUT_DIR / "results_06.json"
+with results_file.open("w", encoding="utf-8") as handle:
+    json.dump(out, handle, indent=2, ensure_ascii=False)
+print(f"[OK] {OUTPUT_DIR / 'fig6_jordan.png'} / {results_file} 已生成")

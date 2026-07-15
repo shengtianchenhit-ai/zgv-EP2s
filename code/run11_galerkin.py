@@ -16,6 +16,9 @@ from numpy.linalg import norm, lstsq, eigvalsh, svd
 from numpy.polynomial import legendre as L
 from scipy.linalg import eig, eigh
 from lamb_core import AL
+from project_paths import OUTPUT_DIR, ensure_output_dirs
+
+ensure_output_dirs()
 
 def build_galerkin(c11, c13, c33, c55, P):
     """Legendre-Galerkin 矩阵: 每分量 P+1 个基, 总 2(P+1)."""
@@ -187,5 +190,7 @@ c11p = (C11 + C12 + 2*C44)/2.0
 out["Si110"] = certify_galerkin("硅[110]", c11p/C44, C12/C44, C11/C44, 1.0,
                                 0.824, 2.187, ref_omdd=0.780067,
                                 ref_Om=2.18739476, ref_xi=0.82425211)
-json.dump(out, open("out/galerkin_r3.json", "w"), indent=1)
-print("\n[SAVED] out/galerkin_r3.json")
+galerkin_file = OUTPUT_DIR / "galerkin_r3.json"
+with galerkin_file.open("w", encoding="utf-8") as handle:
+    json.dump(out, handle, indent=1)
+print(f"\n[SAVED] {galerkin_file}")

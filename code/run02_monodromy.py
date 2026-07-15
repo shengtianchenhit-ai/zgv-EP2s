@@ -6,6 +6,9 @@ import matplotlib.pyplot as plt
 plt.rcParams['font.sans-serif'] = ['Noto Sans CJK SC', 'WenQuanYi Zen Hei', 'DejaVu Sans']
 plt.rcParams['axes.unicode_minus'] = False
 from lamb_core import AL, locate_zgv, newton_xi
+from project_paths import OUTPUT_DIR, ensure_output_dirs
+
+ensure_output_dirs()
 
 z = locate_zgv(AL, verbose=False)
 Om0, xi0, C = z["Omega0"], z["xi0"], z["C"].real
@@ -74,6 +77,8 @@ plt.colorbar(sc1, ax=b, label=r'环绕相位 $\arg(\Omega-\Omega_0)$')
 b.set_xlabel(r"Re $\xi$"); b.set_ylabel(r"Im $\xi$")
 b.set_title(r"(b) 复$\Omega$绕支点一周: 两叶互换 (平方根单值性)")
 b.grid(alpha=.3)
-plt.tight_layout(); plt.savefig("out/fig1_collision_monodromy.png", dpi=160)
-json.dump(out, open("out/results_02.json", "w"), indent=2, ensure_ascii=False)
-print("[OK] fig1_collision_monodromy.png / results_02.json 已生成")
+plt.tight_layout(); plt.savefig(OUTPUT_DIR / "fig1_collision_monodromy.png", dpi=160)
+results_file = OUTPUT_DIR / "results_02.json"
+with results_file.open("w", encoding="utf-8") as handle:
+    json.dump(out, handle, indent=2, ensure_ascii=False)
+print(f"[OK] {OUTPUT_DIR / 'fig1_collision_monodromy.png'} / {results_file} 已生成")
