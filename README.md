@@ -21,23 +21,18 @@ The repository provides numerical workflows for locating zero-group-velocity (ZG
 
 - Python 3.9 or newer.
 - The Python packages listed in `requirements.txt`.
+- A POSIX-compatible shell. The documented Make workflow is intended for macOS, Linux, or Windows through WSL.
 - GNU Make or a compatible `make` implementation is optional, but the commands below use it for convenience.
 
 ## Installation
 
-From the repository root, create and activate a virtual environment, then install the declared dependency ranges:
+From a POSIX shell in the repository root, create and activate a virtual environment, then install the declared dependency ranges:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-```
-
-On Windows PowerShell, activate the environment with:
-
-```powershell
-.\.venv\Scripts\Activate.ps1
 ```
 
 ## Quick verification
