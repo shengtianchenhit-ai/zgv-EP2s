@@ -8,6 +8,7 @@ ACTIVE_CODE_FILES = {
     "aniso_core.py",
     "gen_figures_r2.py",
     "lamb_core.py",
+    "project_paths.py",
     "run01_locate_zgv.py",
     "run02_monodromy.py",
     "run03_krein_flux.py",
