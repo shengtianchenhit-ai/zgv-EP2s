@@ -11,17 +11,23 @@ from numpy.linalg import norm
 from scipy.linalg import eig
 from aniso_core import assemble_sagittal
 from lamb_core import AL
+from project_paths import (
+    DATA_DIR,
+    FIGURE_OUTPUT_DIR,
+    OUTPUT_DATA_DIR,
+    RESULTS_FILE,
+    ensure_output_dirs,
+)
 
 plt.rcParams["font.family"] = "serif"
 plt.rcParams["font.serif"] = ["Liberation Serif"]
 plt.rcParams["mathtext.fontset"] = "stix"
 plt.rcParams["axes.unicode_minus"] = False
 
-OUT = "."   # 投稿命名 FigureN.pdf 就地
-PNG = "/mnt/user-data/outputs"
+ensure_output_dirs()
 
 def rd(f):
-    return pd.read_csv(f"figdata/{f}", comment="#")
+    return pd.read_csv(DATA_DIR / f, comment="#")
 
 # ================= Figure 1 (2x2): 旧1a+1b+7a+7b =================
 d1a = rd("Figure1a_sqrt_collision.csv")
@@ -32,7 +38,8 @@ d7a = rd("Figure7a_puiseux_two_branches.csv")
 lam = AL.lam
 mats = assemble_sagittal(lam+2, lam, lam+2, 1.0, 44)
 n = mats[4]; m = 2*n
-res = json.load(open("out/results.json"))
+with RESULTS_FILE.open(encoding="utf-8") as handle:
+    res = json.load(handle)
 Om0, xi0 = res["Omega0"], res["xi0"]
 C = float(np.sqrt(2/1.208642))   # = 1.286371, 与表I一致
 def kap_roots(Om):
@@ -43,7 +50,7 @@ def kap_roots(Om):
     return wv[np.argsort(np.abs(wv - 1j*xi0))[:2]]/1j
 dOs = np.logspace(-4, np.log10(2e-2), 16)
 splits = np.array([abs((r_:=kap_roots(Om0+d))[0].real - r_[1].real) for d in dOs])
-with open("figdata/Figure7b_puiseux_split_sqrt.csv", "w", encoding="utf-8-sig") as f:
+with (OUTPUT_DATA_DIR / "Figure7b_puiseux_split_sqrt.csv").open("w", encoding="utf-8-sig") as f:
     f.write("# Figure 1(d) [was 7b] QEP root separation vs detuning, EXTENDED range 1e-4..2e-2 "
             f"(>2 decades). Reference 2C*sqrt(dOmega), C={C:.6f}.\n")
     f.write("Omega_minus_Omega0,root_separation,ref_2C_sqrt\n")
@@ -96,7 +103,7 @@ d.set_xlabel(r"$\Omega-\Omega_0$",fontsize=11); d.set_ylabel(r"$|\xi_+-\xi_-|$",
 d.legend(fontsize=8,frameon=False,loc="upper left")
 d.set_title("(d)",fontsize=11,loc="left"); d.tick_params(labelsize=9)
 fig.tight_layout()
-fig.savefig(f"{OUT}/Figure1.pdf"); fig.savefig(f"{PNG}/Figure1_merged_600dpi.png",dpi=600)
+fig.savefig(FIGURE_OUTPUT_DIR / "Figure1.pdf"); fig.savefig(FIGURE_OUTPUT_DIR / "Figure1_600dpi.png",dpi=600)
 plt.close(fig); print("[OK] Figure1 (2x2 合并1+7, 面板d扩到2.3 decades)")
 
 # ================= Figure 2 (1x3): 旧2+8a+8b =================
@@ -138,7 +145,7 @@ c.set_xlabel(r"$\Omega$",fontsize=11); c.set_ylabel(r"$\xi_+-\xi_-$",fontsize=11
 c.legend(fontsize=8,frameon=False,loc="upper left")
 c.set_title("(c)",fontsize=11,loc="left"); c.tick_params(labelsize=9)
 fig.tight_layout()
-fig.savefig(f"{OUT}/Figure2.pdf"); fig.savefig(f"{PNG}/Figure2_merged_600dpi.png",dpi=600)
+fig.savefig(FIGURE_OUTPUT_DIR / "Figure2.pdf"); fig.savefig(FIGURE_OUTPUT_DIR / "Figure2_600dpi.png",dpi=600)
 plt.close(fig); print("[OK] Figure2 (1x3 合并2+8, tau=+-1)")
 
 # ================= Figure 3: 图例 w+xu0 =================
@@ -160,7 +167,7 @@ b.set_xlabel(r"$x/h$",fontsize=11); b.set_ylabel("generalized-mode amplitude",fo
 b.legend(fontsize=8.5,frameon=False,loc="upper left")
 b.set_title("(b)",fontsize=11,loc="left"); b.tick_params(labelsize=9)
 fig.tight_layout()
-fig.savefig(f"{OUT}/Figure3.pdf"); fig.savefig(f"{PNG}/Figure3_jordan_600dpi.png",dpi=600)
+fig.savefig(FIGURE_OUTPUT_DIR / "Figure3.pdf"); fig.savefig(FIGURE_OUTPUT_DIR / "Figure3_600dpi.png",dpi=600)
 plt.close(fig); print("[OK] Figure3 (图例 w+xu0)")
 
 # ================= Figure 4: 硅, 无注释无标题 =================
@@ -177,7 +184,7 @@ a.set_xlabel(r"$\xi=kh$",fontsize=12); a.set_ylabel(r"$\Omega=\omega h/c_T$",fon
 a.legend(fontsize=9,frameon=False,loc="upper left")
 a.tick_params(labelsize=10)
 fig.tight_layout()
-fig.savefig(f"{OUT}/Figure4.pdf"); fig.savefig(f"{PNG}/Figure4_silicon_600dpi.png",dpi=600)
+fig.savefig(FIGURE_OUTPUT_DIR / "Figure4.pdf"); fig.savefig(FIGURE_OUTPUT_DIR / "Figure4_600dpi.png",dpi=600)
 plt.close(fig); print("[OK] Figure4 (无注释无标题)")
 
 # ================= Figure 5: run10 新数据 =================
@@ -203,6 +210,6 @@ b.set_ylim(1e-13, 1e-4)
 b.legend(fontsize=8.5,frameon=False,loc="upper right")
 b.set_title("(b)",fontsize=11,loc="left"); b.tick_params(labelsize=9)
 fig.tight_layout()
-fig.savefig(f"{OUT}/Figure5.pdf"); fig.savefig(f"{PNG}/Figure5_convergence_600dpi.png",dpi=600)
+fig.savefig(FIGURE_OUTPUT_DIR / "Figure5.pdf"); fig.savefig(FIGURE_OUTPUT_DIR / "Figure5_600dpi.png",dpi=600)
 plt.close(fig); print("[OK] Figure5 (run10单源数据, verification residual)")
 print("全部完成")

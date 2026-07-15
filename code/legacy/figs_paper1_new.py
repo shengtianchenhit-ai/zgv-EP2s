@@ -1,5 +1,10 @@
 # -*- coding: utf-8 -*-
-"""figs_paper1_new.py — 论文1 增强数据图(出版级)。
+"""Historical figure workflow retained for provenance.
+
+Depends on unavailable pubstyle; not part of supported reproduction; use
+code/gen_figures_r2.py.
+
+figs_paper1_new.py — 论文1 增强数据图(出版级)。
 生成:
   fig5: 谱方法收敛性 —— (a) 带边牛顿 EP 定位误差 vs N; (b) 证书残差 vs N
   fig6: ZGV/EP 随材料参数的轨迹 —— cL/cT 扫描下 (Omega0, xi0, fd) 的连续演化
